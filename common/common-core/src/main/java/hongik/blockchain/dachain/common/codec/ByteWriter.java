@@ -1,8 +1,5 @@
 package hongik.blockchain.dachain.common.codec;
 
-import hongik.blockchain.dachain.common.codec.exception.CodecErrorCode;
-import hongik.blockchain.dachain.common.codec.exception.CodecException;
-
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
@@ -11,9 +8,6 @@ import java.nio.charset.StandardCharsets;
 
 // Big Endian
 public final class ByteWriter {
-
-    // 가변 필드 하나의 최대 크기. ML-DSA 서명도 들어갈 수 있도록 구성.
-    static final int MAX_VARIABLE_LENGTH = 1 << 20;
 
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
@@ -42,7 +36,8 @@ public final class ByteWriter {
     // 해시처럼 길이가 형식으로 정해진 필드는 길이 접두사 없이 그대로 사용.
     public ByteWriter writeFixed(final byte[] bytes, final int length) {
         if (bytes.length != length) {
-            throw new CodecException(CodecErrorCode.FIXED_LENGTH_MISMATCH);
+            throw new IllegalArgumentException(
+                    "고정 길이 필드의 길이가 맞지 않습니다: 기대 " + length + ", 실제 " + bytes.length);
         }
 
         out.writeBytes(bytes);
@@ -51,8 +46,8 @@ public final class ByteWriter {
 
     // 공개키, 서명처럼 길이가 달라질 수 있는 필드는 길이 4바이트 + 내용으로 구성
     public ByteWriter writeBytes(final byte[] bytes) {
-        if (bytes.length > MAX_VARIABLE_LENGTH) {
-            throw new CodecException(CodecErrorCode.INVALID_LENGTH);
+        if (bytes.length > ByteFormat.MAX_VARIABLE_LENGTH) {
+            throw new IllegalArgumentException("가변 길이 필드가 최대 크기를 넘었습니다: " + bytes.length);
         }
         writeInt(bytes.length);
         out.writeBytes(bytes);

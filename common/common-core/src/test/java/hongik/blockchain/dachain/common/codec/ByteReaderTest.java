@@ -80,4 +80,47 @@ class ByteReaderTest {
 
         assertEquals(CodecErrorCode.INVALID_UTF8, exception.getErrorCode());
     }
+
+    @Test
+    @DisplayName("long을 읽다 실패하면 읽기 전 위치로 돌아간다")
+    void restoresPositionWhenReadLongFails() {
+
+        ByteReader reader = ByteReader.of(new ByteWriter().writeInt(7).toByteArray());
+
+        assertThrows(CodecException.class, reader::readLong);
+
+        assertEquals(7, reader.readInt());
+    }
+
+    @Test
+    @DisplayName("길이 접두사가 잘못되어 실패하면 읽기 전 위치로 돌아간다")
+    void restoresPositionWhenReadBytesFails() {
+
+        ByteReader reader = ByteReader.of(new ByteWriter().writeInt(-1).toByteArray());
+
+        assertThrows(CodecException.class, reader::readBytes);
+
+        assertEquals(-1, reader.readInt());
+    }
+
+    @Test
+    @DisplayName("UTF-8 검증에 실패하면 읽기 전 위치로 돌아간다")
+    void restoresPositionWhenReadStringFails() {
+
+        byte[] malformed = {(byte) 0xC3, (byte) 0x28};
+        ByteReader reader = ByteReader.of(new ByteWriter().writeBytes(malformed).toByteArray());
+
+        assertThrows(CodecException.class, reader::readString);
+
+        assertArrayEquals(malformed, reader.readBytes());
+    }
+
+    @Test
+    @DisplayName("readFixed에 음수 길이를 넘기면 호출 오류로 실패한다")
+    void rejectsNegativeFixedLength() {
+
+        ByteReader reader = ByteReader.of(new byte[4]);
+
+        assertThrows(IllegalArgumentException.class, () -> reader.readFixed(-1));
+    }
 }
