@@ -4,6 +4,9 @@ import hongik.blockchain.dachain.common.codec.exception.CodecErrorCode;
 import hongik.blockchain.dachain.common.codec.exception.CodecException;
 
 import java.io.ByteArrayOutputStream;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 
 // Big Endian
@@ -15,7 +18,10 @@ public final class ByteWriter {
     private final ByteArrayOutputStream out = new ByteArrayOutputStream();
 
     public ByteWriter writeByte(final int value) {
-        out.write(value); // 하위 8비트만 쓰임
+        if (value < 0 || value > 0xFF) {
+            throw new IllegalArgumentException("byte 범위(0~255)를 벗어났습니다: " + value);
+        }
+        out.write(value);
         return this;
     }
 
@@ -54,7 +60,15 @@ public final class ByteWriter {
     }
 
     public ByteWriter writeString(final String value) {
-        return writeBytes(value.getBytes(StandardCharsets.UTF_8));
+        try {
+            ByteBuffer encoded = StandardCharsets.UTF_8.newEncoder() // 기본 동작이 REPORT
+                    .encode(CharBuffer.wrap(value));
+            byte[] bytes = new byte[encoded.remaining()];
+            encoded.get(bytes);
+            return writeBytes(bytes);
+        } catch (CharacterCodingException e) {
+            throw new IllegalArgumentException("UTF-8로 표현할 수 없는 문자열입니다.", e);
+        }
     }
 
     public byte[] toByteArray() {
