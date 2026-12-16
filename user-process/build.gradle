@@ -1,0 +1,11 @@
+plugins {
+    id 'application'
+}
+
+dependencies {
+    implementation project(':common:common-core')
+}
+
+application {
+    mainClass = 'hongik.blockchain.dachain.user.UserMain'
+}

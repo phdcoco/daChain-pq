@@ -1,0 +1,8 @@
+rootProject.name = 'daChain-pq'
+
+include 'launcher-process'
+include 'node-process'
+include 'user-process'
+include 'master-process'
+
+include ':common:common-core'

@@ -1,0 +1,9 @@
+plugins {
+    id 'java-library'
+}
+
+// common-core는 어떤 프레임워크에도 의존하지 않는다. (Lombok은 컴파일 시점에만 쓰인다)
+dependencies {
+    // secp256k1. JDK 16부터 기본 제공 곡선에서 빠져서 따로 넣는다.
+    implementation 'org.bouncycastle:bcprov-jdk18on:1.87'
+}
